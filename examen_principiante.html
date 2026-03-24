@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmacoPro – Examen: Nivel Principiante</title>
+    
+    <!-- Google Fonts - Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-primary: #0a2a66;
+            --color-primary-light: #2f80ed;
+            --color-accent: #00b8a9;
+            --color-bg: #f8fafc;
+            --color-text: #1e293b;
+            --color-correct: #10b981;
+            --color-incorrect: #ef4444;
+            --radius-md: 16px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --font-main: 'Montserrat', sans-serif;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-main);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding-bottom: 4rem;
+        }
+
+        /* Nav Header */
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 800;
+            color: var(--color-primary);
+            text-decoration: none;
+            font-size: 1.2rem;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--color-primary-light);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* ProgressBar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+        }
+        #pBar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-primary-light));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .intro h1 {
+            color: var(--color-primary);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #e2e8f0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .question-card.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .q-number {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--color-primary-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .option-btn {
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--color-primary-light);
+            background: #f1f5f9;
+        }
+
+        .option-btn.correct {
+            background: #ecfdf5;
+            border-color: var(--color-correct);
+            color: var(--color-correct);
+            font-weight: 700;
+        }
+
+        .option-btn.incorrect {
+            background: #fef2f2;
+            border-color: var(--color-incorrect);
+            color: var(--color-incorrect);
+        }
+
+        /* Explanation Box */
+        .explanation {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid var(--color-primary-light);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .explanation p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #475569;
+        }
+
+        /* Results Modal/Section */
+        #results {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid var(--color-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-primary);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 99px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--color-primary-light);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .quiz-container { margin-top: 1rem; }
+            .question-card { padding: 1.5rem; }
+            .q-text { font-size: 1.1rem; }
+            .option-btn { padding: 0.8rem 1rem; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">FarmacoPro</a>
+        <a href="index.html" class="back-link">Abandonar Examen</a>
+    </nav>
+
+    <div class="progress-container">
+        <div id="pBar"></div>
+    </div>
+
+    <main class="quiz-container">
+        
+        <div id="quiz-intro" class="intro">
+            <h1>Nivel Principiante</h1>
+            <p>Pon a prueba tus conocimientos fundamentales sobre Receptores Colinérgicos.</p>
+            <p style="font-size: 0.9rem; color: #64748b;">20 preguntas • Feedback inmediato</p>
+        </div>
+
+        <div id="questions-area">
+            <!-- Questions will be injected here by JS -->
+        </div>
+
+        <div id="results">
+            <div class="score-circle" id="final-score">0/20</div>
+            <h2 id="result-title">¡Buen trabajo!</h2>
+            <p id="result-msg">Has completado el examen de nivel principiante.</p>
+            <div class="action-btns">
+                <button class="btn btn-secondary" onclick="location.reload()">Reintentar</button>
+                <button class="btn btn-primary" onclick="location.href='index.html'">Volver al Inicio</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const questions = [
+            {
+                q: "¿En qué dos grandes grupos se dividen los receptores colinérgicos?",
+                options: ["Alfa y Beta.", "Dopaminérgicos y Serotoninérgicos.", "Muscarínicos y Nicotínicos.", "Receptores de Glutamato."],
+                correct: 2,
+                explanation: "Los receptores colinérgicos se dividen en estas dos grandes familias según su respuesta selectiva."
+            },
+            {
+                q: "¿Qué sustancia bloquea selectivamente a los receptores muscarínicos?",
+                options: ["Atropina.", "Curare.", "Nicotina.", "Adrenalina."],
+                correct: 0,
+                explanation: "La atropina es el bloqueador específico de los receptores muscarínicos."
+            },
+            {
+                q: "¿Dónde se localizan principalmente los receptores muscarínicos M2?",
+                options: ["En las glándulas exocrinas.", "En el músculo cardiaco y liso.", "Únicamente en la médula suprarrenal.", "En el endotelio vascular solamente."],
+                correct: 1,
+                explanation: "Los receptores M2 se encuentran predominantemente en el corazón y tejido muscular liso."
+            },
+            {
+                q: "¿Cuál es el efecto de la estimulación de los receptores muscarínicos en la pupila?",
+                options: ["Midriasis (dilatación).", "Cicloplejía.", "No produce ningún efecto.", "Miosis (contracción)."],
+                correct: 3,
+                explanation: "La miosis o contracción pupilar es un efecto parasimpático típico."
+            },
+            {
+                q: "¿Cuál de estos fármacos actúa sobre ambos tipos de receptores (muscarínicos y nicotínicos)?",
+                options: ["Pilocarpina.", "Betanecol.", "Carbacol.", "Muscarina."],
+                correct: 2,
+                explanation: "El carbacol es un éster de colina que activa ambos tipos de receptores."
+            },
+            {
+                q: "¿Para qué se emplea principalmente el Betanecol?",
+                options: ["Estimular la actividad motora del tracto urinario y evitar la retención de orina.", "Tratar el asma bronquial.", "Diagnosticar la miastenia grave.", "Aumentar la frecuencia cardiaca en paros cardiacos."],
+                correct: 0,
+                explanation: "Se usa para tratar la retención urinaria no obstructiva."
+            },
+            {
+                q: "¿Cómo actúan los parasimpaticomiméticos de acción indirecta?",
+                options: ["Bloqueando los receptores de acetilcolina.", "Inhibiendo la acetilcolinesterasa para aumentar los niveles de acetilcolina.", "Estimulando directamente los receptores nicotínicos.", "Produciendo la degradación rápida de la acetilcolina."],
+                correct: 1,
+                explanation: "Aumentan la acetilcolina al inhibir la enzima que la destruye."
+            },
+            {
+                q: "¿Qué fármaco se utiliza para establecer el diagnóstico de la Miastenia Grave?",
+                options: ["Neostigmina.", "Atropina.", "Fisostigmina.", "Edrofonio."],
+                correct: 3,
+                explanation: "El edrofonio se usa por su acción ultracorta para el diagnóstico (Prueba de Tensilon)."
+            },
+            {
+                q: "En caso de intoxicación por insecticidas organofosforados, ¿cuál es uno de los tratamientos indicados?",
+                options: ["Succinilcolina.", "Nicotina pura.", "Pralidoxima y Atropina.", "Pancuronio."],
+                correct: 2,
+                explanation: "La atropina bloquea los efectos y la pralidoxima reactiva la enzima colinesterasa."
+            },
+            {
+                q: "¿Cuál es el efecto cardiovascular de los antagonistas muscarínicos como la Atropina?",
+                options: ["Aumento de la frecuencia cardiaca.", "Bradicardia severa.", "Vasodilatación mediada por óxido nítrico.", "Disminución de la velocidad de conducción."],
+                correct: 0,
+                explanation: "Al bloquear el vago, la atropina aumenta la frecuencia cardiaca (taquicardia)."
+            },
+            {
+                q: "¿Para qué se utiliza el fármaco Ipratropio?",
+                options: ["Para tratar la incontinencia urinaria.", "Para tratar procesos respiratorios como el asma y el EPOC.", "Como antídoto para el curare.", "Para inducir miosis en cirugías oculares."],
+                correct: 1,
+                explanation: "Es un broncodilatador antimuscarínico de uso inhalado."
+            },
+            {
+                q: "¿Qué fármaco se emplea como antídoto cuando se requiere tratamiento farmacológico por sobredosis de Atropina?",
+                options: ["Adrenalina.", "Vecuronio.", "Pilocarpina.", "Fisostigmina."],
+                correct: 3,
+                explanation: "La fisostigmina es un anticolinesterásico que atraviesa la barrera hematoencefálica."
+            },
+            {
+                q: "¿A qué grupo de fármacos pertenece la Neostigmina?",
+                options: ["Antagonista muscarínico competitivo.", "Bloqueador neuromuscular no despolarizante.", "Inhibidor de la colinesterasa de acción prolongada.", "Agonista colinérgico de acción directa."],
+                correct: 2,
+                explanation: "Es un inhibidor reversible de la acetilcolinesterasa de larga duración."
+            },
+            {
+                q: "¿Cuál es el mecanismo de acción de la Succinilcolina?",
+                options: ["Es un agente despolarizante que causa una despolarización prolongada.", "Bloquea competitivamente los receptores M3.", "Inhibe la liberación de óxido nítrico.", "Es un bloqueador de los ganglios autonómicos."],
+                correct: 0,
+                explanation: "Produce un bloqueo por despolarización persistente en la placa motora."
+            },
+            {
+                q: "¿Dónde se localizan principalmente los receptores muscarínicos M3?",
+                options: ["En las neuronas simpáticas posganglionares.", "En células glandulares y endotelio vascular.", "Exclusivamente en el nodo sinusal.", "En la placa terminal del músculo esquelético."],
+                correct: 1,
+                explanation: "Se encargan de las secreciones glandulares y la vasodilatación vía óxido nítrico."
+            },
+            {
+                q: "¿Cuál de los siguientes es un bloqueador neuromuscular no despolarizante?",
+                options: ["Acetilcolina.", "Betanecol.", "Trimetafán.", "Vecuronio."],
+                correct: 3,
+                explanation: "El vecuronio compite con la acetilcolina sin despolarizar la membrana."
+            },
+            {
+                q: "¿Qué efecto tienen los agonistas colinérgicos sobre el corazón?",
+                options: ["Efecto inotrópico positivo en los ventrículos.", "Taquicardia directa por estimulación del nodo sinusal.", "Efecto cronotrópico negativo y disminución de la velocidad de conducción.", "No tienen ningún efecto sobre el sistema cardiovascular."],
+                correct: 2,
+                explanation: "Reducen la frecuencia (cronotropismo negativo) y la conducción (dromotropismo negativo)."
+            },
+            {
+                q: "¿De qué sustancia deriva el nombre de los receptores nicotínicos?",
+                options: ["De la muscarina.", "De la nicotina.", "De la acetilcolina.", "Del curare."],
+                correct: 1,
+                explanation: "Derivan de su capacidad de ser activados por la nicotina vegetal."
+            },
+            {
+                q: "¿Qué fármaco se utiliza específicamente para disminuir la urgencia urinaria en pacientes con incontinencia?",
+                options: ["Oxibutinina.", "Pilocarpina.", "Edrofonio.", "Pancuronio."],
+                correct: 0,
+                explanation: "La oxibutinina es un antimuscarínico que relaja el músculo detrusor de la vejiga."
+            },
+            {
+                q: "¿Cuál es el uso terapéutico principal de la Pilocarpina mencionado en las diapositivas?",
+                options: ["Tratamiento de la Miastenia Grave.", "Reversión de la parálisis muscular quirúrgica.", "Tratamiento del asma.", "Tratamiento del glaucoma de ángulo abierto."],
+                correct: 3,
+                explanation: "Se usa para reducir la presión intraocular al facilitar el drenaje del humor acuoso."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        const qArea = document.getElementById('questions-area');
+        const pBar = document.getElementById('pBar');
+
+        function renderQuestion(index) {
+            const question = questions[index];
+            const card = document.createElement('div');
+            card.className = 'question-card active';
+            card.innerHTML = `
+                <span class="q-number">Pregunta ${index + 1} de 20</span>
+                <div class="q-text">${question.q}</div>
+                <div class="options-grid" id="options-${index}">
+                    ${question.options.map((opt, i) => `
+                        <button class="option-btn" onclick="checkAnswer(${index}, ${i})">
+                            ${opt}
+                            <span class="status-icon"></span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="explanation" id="expl-${index}">
+                    <p><strong>Explicación:</strong> ${question.explanation}</p>
+                    <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" onclick="nextQuestion()">Siguiente Pregunta</button>
+                </div>
+            `;
+            qArea.appendChild(card);
+            
+            // Scroll to card
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        window.checkAnswer = function(qIdx, selectedIdx) {
+            const question = questions[qIdx];
+            const optionsDiv = document.getElementById(`options-${qIdx}`);
+            const buttons = optionsDiv.querySelectorAll('.option-btn');
+            const explanation = document.getElementById(`expl-${qIdx}`);
+            
+            buttons.forEach(b => b.disabled = true);
+            
+            if (selectedIdx === question.correct) {
+                buttons[selectedIdx].classList.add('correct');
+                score++;
+            } else {
+                buttons[selectedIdx].classList.add('incorrect');
+                buttons[question.correct].classList.add('correct');
+            }
+            
+            explanation.style.display = 'block';
+            
+            // Update progress
+            const progress = ((qIdx + 1) / questions.length) * 100;
+            pBar.style.width = progress + '%';
+        }
+
+        window.nextQuestion = function() {
+            currentQ++;
+            qArea.lastElementChild.classList.remove('active');
+            
+            if (currentQ < questions.length) {
+                renderQuestion(currentQ);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-intro').style.display = 'none';
+            qArea.style.display = 'none';
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            
+            document.getElementById('final-score').innerText = `${score}/20`;
+            
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-msg');
+            
+            if (score === 20) {
+                title.innerText = "¡Excelente, Maestro!";
+                msg.innerText = "Has dominado perfectamente el nivel principiante.";
+            } else if (score >= 15) {
+                title.innerText = "¡Muy buen trabajo!";
+                msg.innerText = "Tienes una base sólida de conocimientos colinérgicos.";
+            } else {
+                title.innerText = "Sigue practicando";
+                msg.innerText = "Repasa la clase master y vuelve a intentarlo.";
+            }
+        }
+
+        // Start Quiz
+        renderQuestion(0);
+
+    </script>
+</body>
+</html>
